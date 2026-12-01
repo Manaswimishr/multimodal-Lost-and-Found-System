@@ -1,0 +1,19 @@
+{% extends "dashboard/student_base.html" %}
+{% block title %}Profile · Campus Found{% endblock %}
+{% block heading %}Profile{% endblock %}
+{% block content %}
+<div class="soft-panel">
+  <p class="eyebrow">{{ user.get_role_display }}</p>
+  <h2>{{ user.full_name }}</h2>
+  <div class="meta-list mt-3">
+    <div class="meta-row"><span>Email</span><strong>{{ user.email }}</strong></div>
+    <div class="meta-row"><span>Student / Staff ID</span><strong>{{ user.student_id }}</strong></div>
+    <div class="meta-row"><span>Department</span><strong>{{ user.department }}</strong></div>
+    <div class="meta-row"><span>Phone</span><strong>{{ user.phone|default:"Not added" }}</strong></div>
+  </div>
+  <div class="d-flex gap-2 mt-4">
+    <a class="btn btn-primary" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+    <a class="btn btn-ghost" href="{% url 'accounts:password_change' %}">Change password</a>
+  </div>
+</div>
+{% endblock %}

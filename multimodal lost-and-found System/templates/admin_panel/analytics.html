@@ -1,0 +1,43 @@
+{% extends "admin_panel/base.html" %}
+{% block heading %}Reports & analytics{% endblock %}
+{% block content %}
+<form class="filter-bar" method="get">
+  <input class="form-control" type="date" name="date_from" value="{{ date_from }}">
+  <input class="form-control" type="date" name="date_to" value="{{ date_to }}">
+  <button class="btn btn-primary" type="submit">Apply dates</button>
+  <a class="btn btn-ghost" href="{% url 'dashboard:admin_analytics_export' %}">Export CSV</a>
+</form>
+<div class="stat-grid">
+  <article class="stat-card"><div class="label">Lost items</div><div class="value">{{ lost }}</div></article>
+  <article class="stat-card"><div class="label">Found items</div><div class="value">{{ found }}</div></article>
+  <article class="stat-card"><div class="label">Recovered</div><div class="value">{{ recovered }}</div></article>
+  <article class="stat-card"><div class="label">Pending claims</div><div class="value">{{ pending }}</div></article>
+  <article class="stat-card"><div class="label">Recovery rate</div><div class="value">{{ recovery_rate }}%</div></article>
+</div>
+<div class="panel-grid mt-4">
+  <section class="soft-panel">
+    <h2 class="h5">Most commonly lost/found categories</h2>
+    {% for row in top_categories %}
+      <div class="meta-row"><span>{{ row.category__name }}</span><strong>{{ row.total }}</strong></div>
+    {% endfor %}
+  </section>
+  <section class="soft-panel">
+    <h2 class="h5">Most active locations</h2>
+    {% for row in top_locations %}
+      <div class="meta-row"><span>{{ row.location__name }}</span><strong>{{ row.total }}</strong></div>
+    {% endfor %}
+  </section>
+  <section class="soft-panel">
+    <h2 class="h5">Monthly reports</h2>
+    {% for row in monthly_reports %}
+      <div class="meta-row"><span>{{ row.month|date:"M Y" }}</span><strong>{{ row.total }}</strong></div>
+    {% empty %}<p class="text-muted">No monthly data yet.</p>{% endfor %}
+  </section>
+  <section class="soft-panel">
+    <h2 class="h5">Monthly recoveries</h2>
+    {% for row in monthly_recoveries %}
+      <div class="meta-row"><span>{{ row.month|date:"M Y" }}</span><strong>{{ row.total }}</strong></div>
+    {% empty %}<p class="text-muted">No recoveries recorded.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

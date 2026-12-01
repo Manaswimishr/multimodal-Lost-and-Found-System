@@ -1,0 +1,31 @@
+{% extends "dashboard/student_base.html" %}
+{% block title %}Notifications · Campus Found{% endblock %}
+{% block heading %}Notifications{% endblock %}
+{% block top_actions %}
+  <form method="post" action="{% url 'notifications:mark_all_read' %}">
+    {% csrf_token %}
+    <button class="btn btn-ghost" type="submit">Mark all as read</button>
+  </form>
+{% endblock %}
+{% block content %}
+{% if notifications %}
+  <div class="soft-panel">
+    {% for note in notifications %}
+      <div class="meta-row">
+        <div>
+          <strong>{{ note.title }}</strong>
+          {% if not note.is_read %}<span class="badge badge-pending">Unread</span>{% endif %}
+          <div class="small text-muted">{{ note.message }}</div>
+          <div class="small">{{ note.created_at|date:"M j, H:i" }}</div>
+        </div>
+        <form method="post" action="{% url 'notifications:mark_read' note.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-ghost" type="submit">Open</button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  {% include "includes/empty.html" with title="You’re all caught up" message="Claim updates and possible matches will appear here." %}
+{% endif %}
+{% endblock %}

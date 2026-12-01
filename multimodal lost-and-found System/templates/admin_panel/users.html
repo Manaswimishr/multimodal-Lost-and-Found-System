@@ -1,0 +1,25 @@
+{% extends "admin_panel/base.html" %}
+{% block heading %}Manage users{% endblock %}
+{% block content %}
+<form class="filter-bar" method="get">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="Name, email, or student ID">
+  <button class="btn btn-primary" type="submit">Search</button>
+</form>
+<div class="soft-panel p-0 overflow-auto">
+  <table class="table-like table-responsive-cards">
+    <thead><tr><th>Name</th><th>Email</th><th>ID</th><th>Role</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for profile in users %}
+        <tr>
+          <td>{{ profile.full_name }}</td>
+          <td>{{ profile.email }}</td>
+          <td>{{ profile.student_id }}</td>
+          <td>{{ profile.get_role_display }}</td>
+          <td>{% if profile.is_account_active %}Active{% else %}Deactivated{% endif %}</td>
+          <td><a class="btn btn-ghost" href="{% url 'dashboard:admin_user_detail' profile.pk %}">View</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block body %}
+  <div class="container-wide">
+    <header class="public-nav">
+      {% include "includes/brand.html" %}
+      <nav class="nav-links">
+        <a href="{% url 'core:home' %}">Home</a>
+        <a href="{% url 'items:browse' %}">Browse items</a>
+        <a href="{% url 'core:about' %}">About</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard:home' %}">Dashboard</a>
+        {% endif %}
+      </nav>
+      <div class="d-flex gap-2">
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button class="btn btn-ghost" type="submit">Logout</button>
+          </form>
+        {% else %}
+          <a class="btn btn-ghost" href="{% url 'accounts:login' %}">Login</a>
+          <a class="btn btn-primary" href="{% url 'accounts:register' %}">Register</a>
+        {% endif %}
+      </div>
+    </header>
+    {% include "includes/messages.html" %}
+    {% block content %}{% endblock %}
+  </div>
+{% endblock %}

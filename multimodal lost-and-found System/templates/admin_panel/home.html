@@ -1,0 +1,60 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}Admin overview · Campus Found{% endblock %}
+{% block heading %}Moderation overview{% endblock %}
+{% block eyebrow %}Administrator desk{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const pastel = ["#758C78", "#C58A72", "#E8E1F3", "#DCE8DC", "#F6E2D5", "#F1DFE3"];
+const lostFound = JSON.parse("{{ chart_lost_found|escapejs }}");
+const categories = JSON.parse("{{ chart_categories|escapejs }}");
+const locations = JSON.parse("{{ chart_locations|escapejs }}");
+const monthly = JSON.parse("{{ chart_monthly|escapejs }}");
+new Chart(document.getElementById("lostFoundChart"), {
+  type: "doughnut",
+  data: { labels: ["Lost", "Found"], datasets: [{ data: [lostFound.lost, lostFound.found], backgroundColor: ["#C58A72", "#758C78"] }] }
+});
+new Chart(document.getElementById("categoryChart"), {
+  type: "bar",
+  data: { labels: categories.labels, datasets: [{ data: categories.values, backgroundColor: "#758C78" }] },
+  options: { plugins: { legend: { display: false } } }
+});
+new Chart(document.getElementById("locationChart"), {
+  type: "bar",
+  data: { labels: locations.labels, datasets: [{ data: locations.values, backgroundColor: "#C58A72" }] },
+  options: { plugins: { legend: { display: false } } }
+});
+new Chart(document.getElementById("monthlyChart"), {
+  type: "line",
+  data: { labels: monthly.labels, datasets: [{ data: monthly.values, borderColor: "#758C78", backgroundColor: "rgba(220,232,220,0.5)", fill: true, tension: 0.3 }] },
+  options: { plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}
+{% block content %}
+<div class="stat-grid">
+  <article class="stat-card"><div class="label">Users</div><div class="value">{{ stats.users }}</div></article>
+  <article class="stat-card"><div class="label">Lost reports</div><div class="value">{{ stats.lost }}</div></article>
+  <article class="stat-card"><div class="label">Found items</div><div class="value">{{ stats.found }}</div></article>
+  <article class="stat-card"><div class="label">Pending claims</div><div class="value">{{ stats.pending_claims }}</div></article>
+  <article class="stat-card"><div class="label">Recovered</div><div class="value">{{ stats.recovered }}</div></article>
+  <article class="stat-card"><div class="label">Active reports</div><div class="value">{{ stats.active }}</div></article>
+</div>
+<div class="panel-grid mt-4">
+  <section class="soft-panel"><h2 class="h5">Lost vs found</h2><canvas id="lostFoundChart"></canvas></section>
+  <section class="soft-panel"><h2 class="h5">Reports by category</h2><canvas id="categoryChart"></canvas></section>
+  <section class="soft-panel"><h2 class="h5">Reports by location</h2><canvas id="locationChart"></canvas></section>
+  <section class="soft-panel"><h2 class="h5">Monthly recoveries</h2><canvas id="monthlyChart"></canvas></section>
+</div>
+<section class="soft-panel mt-4">
+  <h2 class="h5">Pending claims</h2>
+  {% for claim in pending_claims %}
+    <div class="meta-row">
+      <div>{{ claim.found_item.title }} · {{ claim.claimant.full_name }}</div>
+      <a href="{% url 'dashboard:admin_claim_detail' claim.pk %}">Review</a>
+    </div>
+  {% empty %}
+    <p class="text-muted mb-0">No pending claims.</p>
+  {% endfor %}
+</section>
+{% endblock %}

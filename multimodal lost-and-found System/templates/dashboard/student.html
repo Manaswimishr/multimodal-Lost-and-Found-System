@@ -1,0 +1,76 @@
+{% extends "dashboard/student_base.html" %}
+{% block title %}Dashboard · Campus Found{% endblock %}
+{% block heading %}Hello, {{ user.display_name }}{% endblock %}
+{% block eyebrow %}Your campus desk{% endblock %}
+{% block content %}
+<p class="text-muted">Lost something? Let’s bring it home — start with a report or browse what others have found.</p>
+<div class="quick-actions">
+  <a class="btn btn-primary" href="{% url 'items:report_create' 'lost' %}">Report lost item</a>
+  <a class="btn btn-accent" href="{% url 'items:report_create' 'found' %}">Report found item</a>
+  <a class="btn btn-ghost" href="{% url 'items:browse' %}">Browse items</a>
+</div>
+<div class="stat-grid">
+  <article class="stat-card"><div class="label">My lost reports</div><div class="value">{{ stats.lost }}</div></article>
+  <article class="stat-card"><div class="label">My found reports</div><div class="value">{{ stats.found }}</div></article>
+  <article class="stat-card"><div class="label">Active claims</div><div class="value">{{ stats.active_claims }}</div></article>
+  <article class="stat-card"><div class="label">Successfully recovered</div><div class="value">{{ stats.recovered }}</div></article>
+</div>
+<div class="panel-grid">
+  <section class="soft-panel">
+    <h2 class="h4">Recent activity</h2>
+    {% if recent_reports or recent_claims %}
+      {% for report in recent_reports %}
+        <div class="meta-row">
+          <div>
+            <strong>{{ report.title }}</strong>
+            <div class="small text-muted">{{ report.get_item_type_display }} · {{ report.created_at|date:"M j" }}</div>
+          </div>
+          <span class="badge badge-{{ report.status }}">{{ report.get_status_display }}</span>
+        </div>
+      {% endfor %}
+      {% for claim in recent_claims %}
+        <div class="meta-row">
+          <div>
+            <strong>Claim: {{ claim.found_item.title }}</strong>
+            <div class="small text-muted">{{ claim.created_at|date:"M j" }}</div>
+          </div>
+          <span class="badge badge-{{ claim.status }}">{{ claim.get_status_display }}</span>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted mb-0">No activity yet. Report an item to get started.</p>
+    {% endif %}
+  </section>
+  <section class="soft-panel">
+    <h2 class="h4">Recommended matches</h2>
+    <p class="small text-muted">Possible matches based on category, title, color, location, and date. Not a guarantee.</p>
+    {% if matches %}
+      {% for match in matches %}
+        <article class="match-card mb-2">
+          <span class="badge badge-available">Possible match</span>
+          <div class="fw-semibold mt-1">{{ match.report.title }}</div>
+          <div class="small text-muted">For your lost item “{{ match.lost.title }}” · score {{ match.score }}</div>
+          <a class="small" href="{{ match.report.get_absolute_url }}">Review listing</a>
+        </article>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted mb-0">No suggested matches right now.</p>
+    {% endif %}
+  </section>
+</div>
+<section class="mt-4">
+  <div class="section-head">
+    <h2 class="h4 mb-0">Recent campus listings</h2>
+    <a href="{% url 'items:browse' %}">Browse all</a>
+  </div>
+  {% if recent_listings %}
+    <div class="item-grid">
+      {% for item in recent_listings %}
+        {% include "includes/item_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    {% include "includes/empty.html" with title="No listings yet" message="Found items from around campus will appear here." %}
+  {% endif %}
+</section>
+{% endblock %}

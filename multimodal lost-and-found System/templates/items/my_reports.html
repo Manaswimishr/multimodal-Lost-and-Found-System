@@ -1,0 +1,18 @@
+{% extends "dashboard/student_base.html" %}
+{% block title %}My reports · Campus Found{% endblock %}
+{% block heading %}My reports{% endblock %}
+{% block content %}
+<div class="tabs">
+  <a class="tab {% if tab != 'found' %}active{% endif %}" href="?tab=lost">Lost</a>
+  <a class="tab {% if tab == 'found' %}active{% endif %}" href="?tab=found">Found</a>
+</div>
+{% if tab == 'found' %}
+  {% with reports=found_reports %}
+    {% include "items/_report_table.html" %}
+  {% endwith %}
+{% else %}
+  {% with reports=lost_reports %}
+    {% include "items/_report_table.html" %}
+  {% endwith %}
+{% endif %}
+{% endblock %}

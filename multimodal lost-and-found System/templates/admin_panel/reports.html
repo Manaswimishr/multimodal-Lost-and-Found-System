@@ -1,0 +1,49 @@
+{% extends "admin_panel/base.html" %}
+{% block heading %}Manage reports{% endblock %}
+{% block content %}
+<form class="filter-bar" method="get">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="Search reports">
+  <select class="form-select" name="item_type">
+    <option value="">All types</option>
+    <option value="lost" {% if item_type == 'lost' %}selected{% endif %}>Lost</option>
+    <option value="found" {% if item_type == 'found' %}selected{% endif %}>Found</option>
+  </select>
+  <select class="form-select" name="status">
+    <option value="">All statuses</option>
+    {% for value, label in statuses %}
+      <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <select class="form-select" name="category">
+    <option value="">All categories</option>
+    {% for category in categories %}
+      <option value="{{ category.pk }}">{{ category.name }}</option>
+    {% endfor %}
+  </select>
+  <select class="form-select" name="location">
+    <option value="">All locations</option>
+    {% for location in locations %}
+      <option value="{{ location.pk }}">{{ location.name }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-primary" type="submit">Filter</button>
+</form>
+<div class="soft-panel p-0 overflow-auto">
+  <table class="table-like table-responsive-cards">
+    <thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Reporter</th><th></th></tr></thead>
+    <tbody>
+      {% for report in reports %}
+        <tr>
+          <td>{{ report.title }}</td>
+          <td>{{ report.get_item_type_display }}</td>
+          <td><span class="badge badge-{{ report.status }}">{{ report.get_status_display }}</span></td>
+          <td>{{ report.reporter.full_name }}</td>
+          <td><a class="btn btn-ghost" href="{% url 'dashboard:admin_report_detail' report.pk %}">Open</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No reports found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "admin_panel/base.html" %}
+{% block heading %}Manage claims{% endblock %}
+{% block content %}
+<div class="tabs mb-3">
+  <a class="tab {% if not status %}active{% endif %}" href="{% url 'dashboard:admin_claims' %}">All</a>
+  <a class="tab {% if status == 'pending' %}active{% endif %}" href="?status=pending">Pending</a>
+  <a class="tab {% if status == 'approved' %}active{% endif %}" href="?status=approved">Approved</a>
+  <a class="tab {% if status == 'rejected' %}active{% endif %}" href="?status=rejected">Rejected</a>
+</div>
+<div class="soft-panel p-0 overflow-auto">
+  <table class="table-like table-responsive-cards">
+    <thead><tr><th>Item</th><th>Claimant</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for claim in claims %}
+        <tr>
+          <td>{{ claim.found_item.title }}</td>
+          <td>{{ claim.claimant.full_name }}</td>
+          <td><span class="badge badge-{{ claim.status }}">{{ claim.get_status_display }}</span></td>
+          <td><a class="btn btn-ghost" href="{% url 'dashboard:admin_claim_detail' claim.pk %}">Inspect</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">No claims in this view.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "admin_panel/base.html" %}
+{% block heading %}Edit location{% endblock %}
+{% block content %}
+<div class="soft-panel" style="max-width: 560px;">
+  <p class="text-muted">Deactivate instead of deleting if reports already use this location.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="mb-3"><label class="form-label">{{ field.label }}</label>{{ field }}</div>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Update</button>
+  </form>
+</div>
+{% endblock %}

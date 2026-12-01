@@ -1,0 +1,20 @@
+{% extends "dashboard/student_base.html" %}
+{% block title %}{% if editing %}Edit report{% elif item_type == 'lost' %}Report lost item{% else %}Report found item{% endif %} · Campus Found{% endblock %}
+{% block heading %}{% if editing %}Edit report{% elif item_type == 'lost' %}Report a lost item{% else %}Report a found item{% endif %}{% endblock %}
+{% block content %}
+<div class="soft-panel" style="max-width: 760px;">
+  <p class="text-muted">Private identifying details stay hidden from public listings.</p>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">{% if editing %}Save changes{% else %}Submit report{% endif %}</button>
+  </form>
+</div>
+{% endblock %}

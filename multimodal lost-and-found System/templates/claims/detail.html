@@ -1,0 +1,20 @@
+{% extends "dashboard/student_base.html" %}
+{% block title %}Claim details · Campus Found{% endblock %}
+{% block heading %}Claim details{% endblock %}
+{% block content %}
+<div class="soft-panel" style="max-width: 720px;">
+  <span class="badge badge-{{ claim.status }}">{{ claim.get_status_display }}</span>
+  <h2 class="h4 mt-3">{{ claim.found_item.title }}</h2>
+  <p>{{ claim.reason }}</p>
+  <div class="meta-list">
+    <div class="meta-row"><span>Submitted</span><strong>{{ claim.created_at|date:"M j, Y" }}</strong></div>
+    {% if user.is_campus_admin or user == claim.claimant %}
+      <div class="meta-row"><span>Private evidence</span><strong>{{ claim.private_evidence }}</strong></div>
+    {% endif %}
+    {% if claim.admin_note %}
+      <div class="meta-row"><span>Admin note</span><strong>{{ claim.admin_note }}</strong></div>
+    {% endif %}
+  </div>
+  <a class="btn btn-ghost mt-3" href="{{ claim.found_item.get_absolute_url }}">Open item</a>
+</div>
+{% endblock %}

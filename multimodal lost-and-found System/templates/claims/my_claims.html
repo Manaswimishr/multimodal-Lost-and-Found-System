@@ -1,0 +1,27 @@
+{% extends "dashboard/student_base.html" %}
+{% block title %}My claims · Campus Found{% endblock %}
+{% block heading %}My claims{% endblock %}
+{% block content %}
+{% if claims %}
+  <div class="soft-panel p-0 overflow-auto">
+    <table class="table-like table-responsive-cards">
+      <thead>
+        <tr><th>Item</th><th>Submitted</th><th>Status</th><th>Admin decision</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for claim in claims %}
+          <tr>
+            <td>{{ claim.found_item.title }}</td>
+            <td>{{ claim.created_at|date:"M j, Y" }}</td>
+            <td><span class="badge badge-{{ claim.status }}">{{ claim.get_status_display }}</span></td>
+            <td>{{ claim.admin_note|default:"Awaiting review" }}</td>
+            <td><a class="btn btn-ghost" href="{% url 'claims:detail' claim.pk %}">View</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {% include "includes/empty.html" with title="No claims yet" message="When you claim a found item, the status will appear here." %}
+{% endif %}
+{% endblock %}

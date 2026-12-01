@@ -1,0 +1,38 @@
+{% if reports %}
+  <div class="soft-panel p-0 overflow-auto">
+    <table class="table-like table-responsive-cards">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Status</th>
+          <th>Submitted</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for report in reports %}
+          <tr>
+            <td>
+              <strong>{{ report.title }}</strong>
+              <div class="small text-muted">{{ report.category.name }} · {{ report.location.name }}</div>
+            </td>
+            <td><span class="badge badge-{{ report.status }}">{{ report.get_status_display }}</span></td>
+            <td>{{ report.created_at|date:"M j, Y" }}</td>
+            <td class="d-flex gap-2">
+              <a class="btn btn-ghost" href="{{ report.get_absolute_url }}">View</a>
+              {% if report.is_open %}
+                <a class="btn btn-ghost" href="{% url 'items:edit' report.pk %}">Edit</a>
+                <form method="post" action="{% url 'items:withdraw' report.pk %}">
+                  {% csrf_token %}
+                  <button class="btn btn-danger" type="submit">Withdraw</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {% include "includes/empty.html" with title="No reports in this tab" message="Submit a lost or found report to see it here." %}
+{% endif %}

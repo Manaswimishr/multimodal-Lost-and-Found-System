@@ -1,0 +1,19 @@
+{% extends "app_base.html" %}
+{% block sidebar_class %}admin{% endblock %}
+{% block sidebar %}
+  <a href="{% url 'dashboard:admin_home' %}" class="{% if request.resolver_match.url_name == 'admin_home' %}active{% endif %}"><i data-lucide="layout-dashboard"></i> Overview</a>
+  <a href="{% url 'dashboard:admin_reports' %}"><i data-lucide="files"></i> Manage reports</a>
+  <a href="{% url 'dashboard:admin_claims' %}"><i data-lucide="clipboard-list"></i> Manage claims</a>
+  <a href="{% url 'dashboard:admin_users' %}"><i data-lucide="users"></i> Manage users</a>
+  <a href="{% url 'dashboard:admin_categories' %}"><i data-lucide="tags"></i> Categories</a>
+  <a href="{% url 'dashboard:admin_locations' %}"><i data-lucide="map-pin"></i> Locations</a>
+  <a href="{% url 'dashboard:admin_analytics' %}"><i data-lucide="bar-chart-3"></i> Reports & analytics</a>
+  <a href="{% url 'dashboard:admin_notifications' %}">
+    <i data-lucide="bell"></i> Notifications
+    {% if unread_notification_count %}<span class="notice-dot">{{ unread_notification_count }}</span>{% endif %}
+  </a>
+  <form method="post" action="{% url 'accounts:logout' %}">
+    {% csrf_token %}
+    <button class="btn btn-ghost w-100 mt-3" type="submit">Logout</button>
+  </form>
+{% endblock %}

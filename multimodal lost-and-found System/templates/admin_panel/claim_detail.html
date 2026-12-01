@@ -1,0 +1,31 @@
+{% extends "admin_panel/base.html" %}
+{% block heading %}Claim review{% endblock %}
+{% block content %}
+<div class="soft-panel" style="max-width: 760px;">
+  <span class="badge badge-{{ claim.status }}">{{ claim.get_status_display }}</span>
+  <h2 class="h4 mt-3">{{ claim.found_item.title }}</h2>
+  <p><strong>Claimant:</strong> {{ claim.claimant.full_name }} · {{ claim.claimant.email }} · {{ claim.claimant.student_id }}</p>
+  <p><strong>Why:</strong> {{ claim.reason }}</p>
+  <p><strong>Private evidence:</strong> {{ claim.private_evidence }}</p>
+  <p><strong>Additional:</strong> {{ claim.additional_info|default:"None" }}</p>
+  <p><strong>Finder:</strong> {{ claim.found_item.reporter.full_name }}</p>
+  <p><strong>Hidden item detail:</strong> {{ claim.found_item.identifying_details }}</p>
+  {% if claim.status == 'pending' %}
+    <form method="post" class="mt-4">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">{{ form.admin_note.label }}</label>
+        {{ form.admin_note }}
+      </div>
+      <div class="mb-3">
+        {% for choice in form.decision %}
+          <div class="form-check">{{ choice }}</div>
+        {% endfor %}
+      </div>
+      <button class="btn btn-primary" type="submit">Save decision</button>
+    </form>
+  {% else %}
+    <p class="mt-3">Reviewed by {{ claim.reviewed_by|default:"an administrator" }} at {{ claim.reviewed_at }}.</p>
+  {% endif %}
+</div>
+{% endblock %}

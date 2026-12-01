@@ -1,0 +1,116 @@
+{% extends "public_base.html" %}
+{% block title %}Campus Found · Lost something? Let’s bring it home.{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="eyebrow">A calmer way to recover campus belongings</span>
+    <h1>Lost something on campus?</h1>
+    <p class="lead">Your campus community is here to help bring it home. Report, search, and recover items without the noise of group chats and notice boards.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{% url 'items:browse' %}">Browse found items</a>
+      {% if user.is_authenticated %}
+        <a class="btn btn-ghost" href="{% url 'items:report_create' 'lost' %}">Report an item</a>
+      {% else %}
+        <a class="btn btn-ghost" href="{% url 'accounts:register' %}">Report an item</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-panel">
+    <div class="floating-card one">
+      <strong>Found in the library</strong>
+      <p class="mb-0 small text-muted">Black earphones · Available</p>
+    </div>
+    <div class="floating-card two">
+      <strong>Possible match</strong>
+      <p class="mb-0 small text-muted">Same category, color, and date</p>
+    </div>
+    <div class="floating-card three">
+      <strong>Claim in review</strong>
+      <p class="mb-0 small text-muted">Verified by campus administrators</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">How it works</p>
+      <h2>Three gentle steps</h2>
+    </div>
+  </div>
+  <div class="steps">
+    <article class="step-card">
+      <div class="step-num">1</div>
+      <h3>Report an item</h3>
+      <p class="mb-0 text-muted">Tell us what was lost or found, where it happened, and a private detail only the owner would know.</p>
+    </article>
+    <article class="step-card">
+      <div class="step-num">2</div>
+      <h3>Discover a match</h3>
+      <p class="mb-0 text-muted">Search listings and review possible matches. The system suggests, it never guarantees.</p>
+    </article>
+    <article class="step-card">
+      <div class="step-num">3</div>
+      <h3>Reunite with your belongings</h3>
+      <p class="mb-0 text-muted">Submit a claim. Administrators verify ownership before an item is marked recovered.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="stats-row">
+    <article class="stat-card">
+      <div class="label">Items reported</div>
+      <div class="value">{{ stats.reported }}</div>
+    </article>
+    <article class="stat-card">
+      <div class="label">Items recovered</div>
+      <div class="value">{{ stats.recovered }}</div>
+    </article>
+    <article class="stat-card">
+      <div class="label">Active reports</div>
+      <div class="value">{{ stats.active }}</div>
+    </article>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">Just in</p>
+      <h2>Recent found items</h2>
+    </div>
+    <a class="btn btn-ghost" href="{% url 'items:browse' %}">See all</a>
+  </div>
+  {% if recent_found %}
+    <div class="item-grid">
+      {% for item in recent_found %}
+        {% include "includes/item_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    {% include "includes/empty.html" with title="No found items yet" message="Be the first to report something found on campus." cta_url="/register/" cta_label="Create an account" %}
+  {% endif %}
+</section>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <h3>Campus Found</h3>
+      <p>A centralized lost and found desk for students and staff. Built as a college project for organized, searchable, and kind recovery.</p>
+    </div>
+    <div>
+      <h4>Quick links</h4>
+      <p><a href="{% url 'items:browse' %}">Browse items</a></p>
+      <p><a href="{% url 'accounts:login' %}">Login</a></p>
+      <p><a href="{% url 'core:about' %}">About</a></p>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <p>Student Affairs desk · Main Admin Building</p>
+      <p>support@campus.edu</p>
+      <p class="small">Project by Campus Found · Django + SQLite</p>
+    </div>
+  </div>
+</footer>
+{% endblock %}

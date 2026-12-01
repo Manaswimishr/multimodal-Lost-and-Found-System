@@ -1,0 +1,22 @@
+{% extends "admin_panel/base.html" %}
+{% block heading %}Notifications{% endblock %}
+{% block content %}
+{% if notifications %}
+  <div class="soft-panel">
+    {% for note in notifications %}
+      <div class="meta-row">
+        <div>
+          <strong>{{ note.title }}</strong>
+          <div class="small text-muted">{{ note.message }}</div>
+        </div>
+        <form method="post" action="{% url 'notifications:mark_read' note.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-ghost" type="submit">Open</button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  {% include "includes/empty.html" with title="No notifications" message="Claim activity will appear here." %}
+{% endif %}
+{% endblock %}

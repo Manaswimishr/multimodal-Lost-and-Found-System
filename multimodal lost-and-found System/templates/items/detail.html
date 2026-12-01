@@ -1,0 +1,75 @@
+{% extends "public_base.html" %}
+{% block title %}{{ item.title }} · Campus Found{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="detail-layout">
+    <div>
+      <div class="detail-image">
+        {% if item.image %}
+          <img src="{{ item.image.url }}" alt="{{ item.title }}">
+        {% else %}
+          <div class="text-center">
+            <i data-lucide="image"></i>
+            <div class="mt-2">{{ item.category.name }}</div>
+          </div>
+        {% endif %}
+      </div>
+      {% if matches %}
+        <div class="soft-panel p-4 mt-3">
+          <h2 class="h5">Possible matches</h2>
+          <p class="small text-muted">Suggestions only — please review carefully.</p>
+          {% for match in matches %}
+            <div class="meta-row">
+              <div>
+                <span class="badge badge-available">Possible match</span>
+                <div>{{ match.report.title }} · {{ match.score }}</div>
+                <div class="small text-muted">{{ match.reasons|join:", " }}</div>
+              </div>
+              <a href="{{ match.report.get_absolute_url }}">View</a>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+    <div class="soft-panel p-4">
+      <span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span>
+      <p class="eyebrow mt-3">{{ item.get_item_type_display }} item</p>
+      <h1 class="h2">{{ item.title }}</h1>
+      <p>{{ item.public_description }}</p>
+      <div class="meta-list">
+        <div class="meta-row"><span>Category</span><strong>{{ item.category.name }}</strong></div>
+        <div class="meta-row"><span>Location</span><strong>{{ item.location.name }}</strong></div>
+        <div class="meta-row"><span>Date</span><strong>{{ item.incident_date }}</strong></div>
+        {% if item.color %}<div class="meta-row"><span>Color</span><strong>{{ item.color }}</strong></div>{% endif %}
+        {% if item.brand %}<div class="meta-row"><span>Brand</span><strong>{{ item.brand }}</strong></div>{% endif %}
+        <div class="meta-row"><span>Reported by</span><strong>{{ item.reporter.public_label }}</strong></div>
+      </div>
+      {% if show_private %}
+        <div class="mt-3">
+          <h2 class="h6">Private identifying details</h2>
+          <p class="mb-0">{{ item.identifying_details }}</p>
+          {% if item.additional_notes %}<p class="mt-2 mb-0">{{ item.additional_notes }}</p>{% endif %}
+        </div>
+      {% else %}
+        <p class="small text-muted mt-3">Unique identifying details are hidden to prevent fraudulent claims.</p>
+      {% endif %}
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        {% if can_claim %}
+          <a class="btn btn-primary" href="{% url 'claims:create' item.pk %}">Claim item</a>
+        {% elif existing_claim %}
+          <a class="btn btn-ghost" href="{% url 'claims:detail' existing_claim.pk %}">View your claim</a>
+        {% elif item.is_found and not user.is_authenticated %}
+          <a class="btn btn-primary" href="{% url 'accounts:login' %}">Login to claim</a>
+        {% endif %}
+        {% if can_edit %}
+          <a class="btn btn-ghost" href="{% url 'items:edit' item.pk %}">Edit report</a>
+          <form method="post" action="{% url 'items:withdraw' item.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Withdraw</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

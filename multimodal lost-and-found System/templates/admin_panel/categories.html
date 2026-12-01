@@ -1,0 +1,27 @@
+{% extends "admin_panel/base.html" %}
+{% block heading %}Categories{% endblock %}
+{% block content %}
+<div class="panel-grid">
+  <section class="soft-panel">
+    {% for category in categories %}
+      <div class="meta-row">
+        <div>
+          <strong>{{ category.name }}</strong>
+          <div class="small text-muted">{% if category.is_active %}Active{% else %}Inactive{% endif %}</div>
+        </div>
+        <a href="{% url 'dashboard:admin_category_edit' category.pk %}">Edit</a>
+      </div>
+    {% endfor %}
+  </section>
+  <section class="soft-panel">
+    <h2 class="h5">Add category</h2>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="mb-3"><label class="form-label">{{ field.label }}</label>{{ field }}</div>
+      {% endfor %}
+      <button class="btn btn-primary" type="submit">Save</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
