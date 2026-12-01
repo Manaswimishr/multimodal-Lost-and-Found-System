@@ -1,5 +1,5 @@
 {% extends "dashboard/student_base.html" %}
-{% block title %}My claims · Campus Found{% endblock %}
+{% block title %}My claims · Multimodal Lost-and-Found System{% endblock %}
 {% block heading %}My claims{% endblock %}
 {% block content %}
 {% if claims %}
@@ -11,7 +11,7 @@
       <tbody>
         {% for claim in claims %}
           <tr>
-            <td>{{ claim.found_item.title }}</td>
+            <td>{{ claim.found_item.display_title }}</td>
             <td>{{ claim.created_at|date:"M j, Y" }}</td>
             <td><span class="badge badge-{{ claim.status }}">{{ claim.get_status_display }}</span></td>
             <td>{{ claim.admin_note|default:"Awaiting review" }}</td>

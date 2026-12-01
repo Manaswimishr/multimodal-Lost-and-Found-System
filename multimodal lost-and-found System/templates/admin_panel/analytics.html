@@ -18,13 +18,13 @@
   <section class="soft-panel">
     <h2 class="h5">Most commonly lost/found categories</h2>
     {% for row in top_categories %}
-      <div class="meta-row"><span>{{ row.category__name }}</span><strong>{{ row.total }}</strong></div>
+      <div class="meta-row"><span>{{ row.category__name|default:"Uncategorized" }}</span><strong>{{ row.total }}</strong></div>
     {% endfor %}
   </section>
   <section class="soft-panel">
     <h2 class="h5">Most active locations</h2>
     {% for row in top_locations %}
-      <div class="meta-row"><span>{{ row.location__name }}</span><strong>{{ row.total }}</strong></div>
+      <div class="meta-row"><span>{{ row.location__name|default:"Location not specified" }}</span><strong>{{ row.total }}</strong></div>
     {% endfor %}
   </section>
   <section class="soft-panel">
@@ -40,4 +40,20 @@
     {% empty %}<p class="text-muted">No recoveries recorded.</p>{% endfor %}
   </section>
 </div>
+
+<section class="soft-panel mt-4">
+  <h2 class="h5">AI match estimates, advisory only</h2>
+  <p class="small text-muted">Probabilities are suggestions. Approve, reject, and close reports yourself.</p>
+  {% for suggestion in match_suggestions %}
+    <div class="meta-row">
+      <div>
+        {{ suggestion.lost_report.display_title }} and {{ suggestion.found_report.display_title }}
+        {% if suggestion.reasons %}<div class="small text-muted">{{ suggestion.reasons|join:", " }}</div>{% endif %}
+      </div>
+      <strong>{{ suggestion.ai_probability }}%</strong>
+    </div>
+  {% empty %}
+    <p class="text-muted mb-0">No match estimates yet.</p>
+  {% endfor %}
+</section>
 {% endblock %}

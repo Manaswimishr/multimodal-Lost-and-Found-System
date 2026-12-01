@@ -2,6 +2,7 @@
 {% block sidebar %}
   <a href="{% url 'dashboard:home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}"><i data-lucide="layout-dashboard"></i> Dashboard</a>
   <a href="{% url 'items:browse' %}"><i data-lucide="search"></i> Browse items</a>
+  <a href="{% url 'items:search' %}"><i data-lucide="search"></i> Find similar</a>
   <a href="{% url 'items:report_create' 'lost' %}"><i data-lucide="flag"></i> Report lost item</a>
   <a href="{% url 'items:report_create' 'found' %}"><i data-lucide="package-plus"></i> Report found item</a>
   <a href="{% url 'items:my_reports' %}"><i data-lucide="folder"></i> My reports</a>

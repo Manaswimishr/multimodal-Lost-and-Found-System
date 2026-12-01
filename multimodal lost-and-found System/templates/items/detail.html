@@ -1,16 +1,16 @@
 {% extends "public_base.html" %}
-{% block title %}{{ item.title }} · Campus Found{% endblock %}
+{% block title %}{{ item.display_title }} · Multimodal Lost-and-Found System{% endblock %}
 {% block content %}
 <section class="section">
   <div class="detail-layout">
     <div>
       <div class="detail-image">
         {% if item.image %}
-          <img src="{{ item.image.url }}" alt="{{ item.title }}">
+          <img src="{{ item.image.url }}" alt="{{ item.display_title }}">
         {% else %}
           <div class="text-center">
             <i data-lucide="image"></i>
-            <div class="mt-2">{{ item.category.name }}</div>
+            <div class="mt-2">{{ item.display_category }}</div>
           </div>
         {% endif %}
       </div>
@@ -22,8 +22,8 @@
             <div class="meta-row">
               <div>
                 <span class="badge badge-available">Possible match</span>
-                <div>{{ match.report.title }} · {{ match.score }}</div>
-                <div class="small text-muted">{{ match.reasons|join:", " }}</div>
+                <div>{{ match.report.display_title }}</div>
+                {% if match.reasons %}<div class="small text-muted">{{ match.reasons|join:", " }}</div>{% endif %}
               </div>
               <a href="{{ match.report.get_absolute_url }}">View</a>
             </div>
@@ -34,12 +34,12 @@
     <div class="soft-panel p-4">
       <span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span>
       <p class="eyebrow mt-3">{{ item.get_item_type_display }} item</p>
-      <h1 class="h2">{{ item.title }}</h1>
-      <p>{{ item.public_description }}</p>
+      <h1 class="h2">{{ item.display_title }}</h1>
+      <p>{{ item.display_description }}</p>
       <div class="meta-list">
-        <div class="meta-row"><span>Category</span><strong>{{ item.category.name }}</strong></div>
-        <div class="meta-row"><span>Location</span><strong>{{ item.location.name }}</strong></div>
-        <div class="meta-row"><span>Date</span><strong>{{ item.incident_date }}</strong></div>
+        <div class="meta-row"><span>Category</span><strong>{{ item.display_category }}</strong></div>
+        <div class="meta-row"><span>Location</span><strong>{{ item.display_location }}</strong></div>
+        <div class="meta-row"><span>Date</span><strong>{{ item.display_date }}</strong></div>
         {% if item.color %}<div class="meta-row"><span>Color</span><strong>{{ item.color }}</strong></div>{% endif %}
         {% if item.brand %}<div class="meta-row"><span>Brand</span><strong>{{ item.brand }}</strong></div>{% endif %}
         <div class="meta-row"><span>Reported by</span><strong>{{ item.reporter.public_label }}</strong></div>
@@ -47,7 +47,7 @@
       {% if show_private %}
         <div class="mt-3">
           <h2 class="h6">Private identifying details</h2>
-          <p class="mb-0">{{ item.identifying_details }}</p>
+          <p class="mb-0">{{ item.identifying_details|default:"Not provided" }}</p>
           {% if item.additional_notes %}<p class="mt-2 mb-0">{{ item.additional_notes }}</p>{% endif %}
         </div>
       {% else %}

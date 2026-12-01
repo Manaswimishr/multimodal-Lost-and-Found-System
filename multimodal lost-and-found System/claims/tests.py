@@ -1,6 +1,7 @@
 from datetime import date
+from unittest.mock import patch
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import User
@@ -9,6 +10,7 @@ from items.models import Category, ItemReport, Location
 from notifications.models import Notification
 
 
+@override_settings(GEMINI_API_KEY="")
 class ClaimTests(TestCase):
     def setUp(self):
         self.category = Category.objects.create(name="Keys")
@@ -109,5 +111,31 @@ class ClaimTests(TestCase):
             {"decision": "approved", "admin_note": "nope"},
         )
         self.assertEqual(response.status_code, 403)
+        claim.refresh_from_db()
+        self.assertEqual(claim.status, Claim.Status.PENDING)
+
+    @patch(
+        "items.ai.verify_claim",
+        return_value={"verification_probability": 64, "reasons": ["scratch matches the photo"]},
+    )
+    def test_verification_is_advisory_and_hidden_from_students(self, _verify):
+        self.client.login(email="owner@campus.edu", password="StudentPass123")
+        response = self.client.post(
+            reverse("claims:create", args=[self.item.pk]),
+            {"reason": "These are my keys.", "private_evidence": "Wooden leaf charm.", "additional_info": ""},
+        )
+        self.assertEqual(response.status_code, 302)
+        claim = Claim.objects.get(claimant=self.owner)
+        self.assertEqual(claim.status, Claim.Status.PENDING)
+        self.assertEqual(claim.verification_probability, 64)
+        detail = self.client.get(reverse("claims:detail", args=[claim.pk]))
+        self.assertNotContains(detail, "64%")
+        self.assertNotContains(detail, "advisory only")
+        self.assertNotContains(detail, "scratch matches the photo")
+        self.client.logout()
+        self.client.login(email="admin@campus.edu", password="AdminPass123")
+        admin_page = self.client.get(reverse("dashboard:admin_claim_detail", args=[claim.pk]))
+        self.assertContains(admin_page, "AI estimate, advisory only")
+        self.assertContains(admin_page, "64%")
         claim.refresh_from_db()
         self.assertEqual(claim.status, Claim.Status.PENDING)

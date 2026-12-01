@@ -23,7 +23,7 @@ class RegisterView(CreateView):
     def form_valid(self, form):
         response = super().form_valid(form)
         login(self.request, self.object)
-        messages.success(self.request, "Welcome to Campus Found. Your account is ready.")
+        messages.success(self.request, "Welcome to Multimodal Lost-and-Found System. Your account is ready.")
         return response
 
 

@@ -1,5 +1,5 @@
 {% extends "admin_panel/base.html" %}
-{% block title %}Admin overview · Campus Found{% endblock %}
+{% block title %}Admin overview · Multimodal Lost-and-Found System{% endblock %}
 {% block heading %}Moderation overview{% endblock %}
 {% block eyebrow %}Administrator desk{% endblock %}
 {% block extra_js %}
@@ -50,11 +50,27 @@ new Chart(document.getElementById("monthlyChart"), {
   <h2 class="h5">Pending claims</h2>
   {% for claim in pending_claims %}
     <div class="meta-row">
-      <div>{{ claim.found_item.title }} · {{ claim.claimant.full_name }}</div>
+      <div>{{ claim.found_item.display_title }} · {{ claim.claimant.full_name }}</div>
       <a href="{% url 'dashboard:admin_claim_detail' claim.pk %}">Review</a>
     </div>
   {% empty %}
     <p class="text-muted mb-0">No pending claims.</p>
+  {% endfor %}
+</section>
+
+<section class="soft-panel mt-4">
+  <h2 class="h5">AI match estimates, advisory only</h2>
+  <p class="small text-muted">Probabilities are suggestions. Approve, reject, and close reports yourself.</p>
+  {% for suggestion in match_suggestions %}
+    <div class="meta-row">
+      <div>
+        {{ suggestion.lost_report.display_title }} and {{ suggestion.found_report.display_title }}
+        {% if suggestion.reasons %}<div class="small text-muted">{{ suggestion.reasons|join:", " }}</div>{% endif %}
+      </div>
+      <strong>{{ suggestion.ai_probability }}%</strong>
+    </div>
+  {% empty %}
+    <p class="text-muted mb-0">No match estimates yet.</p>
   {% endfor %}
 </section>
 {% endblock %}

@@ -1,19 +1,19 @@
-<article class="item-card" data-item-card data-search="{{ item.title|lower }} {{ item.description|lower }} {{ item.category.name|lower }}">
+<article class="item-card" data-item-card data-search="{{ item.display_title|lower }} {{ item.description|default:''|lower }} {{ item.display_category|lower }}">
   <div class="item-media">
     {% if item.image %}
-      <img src="{{ item.image.url }}" alt="{{ item.title }}">
+      <img src="{{ item.image.url }}" alt="{{ item.display_title }}">
     {% else %}
       <div class="text-center px-3">
         <i data-lucide="package"></i>
-        <div class="small mt-2">{{ item.category.name }}</div>
+        <div class="small mt-2">{{ item.display_category }}</div>
       </div>
     {% endif %}
   </div>
   <div class="item-body">
     <span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span>
-    <h3 class="h5 mt-2 mb-1">{{ item.title }}</h3>
-    <p class="mb-2 text-muted small">{{ item.category.name }} · {{ item.location.name }}</p>
-    <p class="small mb-3">{{ item.incident_date }}</p>
+    <h3 class="h5 mt-2 mb-1">{{ item.display_title }}</h3>
+    <p class="mb-2 text-muted small">{{ item.display_category }} · {{ item.display_location }}</p>
+    <p class="small mb-3">{{ item.display_date }}</p>
     <a class="btn btn-ghost" href="{{ item.get_absolute_url }}">View details</a>
   </div>
 </article>

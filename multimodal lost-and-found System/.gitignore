@@ -1,6 +1,7 @@
 # Python bytecode & cache
 __pycache__/
 *.py[cod]
+*.pyc
 *$py.class
 
 # Virtual environments
@@ -12,11 +13,12 @@ ENV/
 # Django local database & uploaded media
 db.sqlite3
 db.sqlite3-journal
-/media
+media/
+!media/.gitkeep
 
 # Environment variables & secrets
 .env
-.env.*
+!.env.example
 
 # IDE & OS files
 .vscode/

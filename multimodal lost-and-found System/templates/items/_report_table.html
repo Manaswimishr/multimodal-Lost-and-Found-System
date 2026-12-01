@@ -13,8 +13,8 @@
         {% for report in reports %}
           <tr>
             <td>
-              <strong>{{ report.title }}</strong>
-              <div class="small text-muted">{{ report.category.name }} · {{ report.location.name }}</div>
+              <strong>{{ report.display_title }}</strong>
+              <div class="small text-muted">{{ report.display_category }} · {{ report.display_location }}</div>
             </td>
             <td><span class="badge badge-{{ report.status }}">{{ report.get_status_display }}</span></td>
             <td>{{ report.created_at|date:"M j, Y" }}</td>

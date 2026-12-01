@@ -13,7 +13,7 @@
     <tbody>
       {% for claim in claims %}
         <tr>
-          <td>{{ claim.found_item.title }}</td>
+          <td>{{ claim.found_item.display_title }}</td>
           <td>{{ claim.claimant.full_name }}</td>
           <td><span class="badge badge-{{ claim.status }}">{{ claim.get_status_display }}</span></td>
           <td><a class="btn btn-ghost" href="{% url 'dashboard:admin_claim_detail' claim.pk %}">Inspect</a></td>

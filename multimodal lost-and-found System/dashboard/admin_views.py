@@ -15,7 +15,8 @@ from claims.models import Claim
 from claims.views import apply_claim_decision
 from core.mixins import AdminRequiredMixin
 from items.forms import AdminItemStatusForm, CategoryForm, LocationForm
-from items.models import Category, ItemReport, Location
+from items.matching import admin_match_rows, schedule_match_enrichment
+from items.models import Category, ItemReport, Location, MatchSuggestion
 from notifications.models import Notification
 from notifications.services import notify
 
@@ -57,7 +58,7 @@ class AdminHomeView(AdminRequiredMixin, TemplateView):
             "values": [row["total"] for row in category_data],
         })
         context["chart_locations"] = json.dumps({
-            "labels": [row["location__name"] or "Unknown" for row in location_data],
+            "labels": [row["location__name"] or "Location not specified" for row in location_data],
             "values": [row["total"] for row in location_data],
         })
         context["chart_monthly"] = json.dumps({
@@ -67,6 +68,9 @@ class AdminHomeView(AdminRequiredMixin, TemplateView):
         context["pending_claims"] = Claim.objects.filter(status=Claim.Status.PENDING).select_related(
             "claimant", "found_item"
         )[:6]
+        context["match_suggestions"] = MatchSuggestion.objects.select_related(
+            "lost_report", "found_report"
+        ).order_by("-ai_probability", "-created_at")[:5]
         return context
 
 
@@ -116,18 +120,29 @@ class AdminReportListView(AdminRequiredMixin, ListView):
 class AdminReportDetailView(AdminRequiredMixin, View):
     template_name = "admin_panel/report_detail.html"
 
+    def _render(self, request, item, form):
+        return render(
+            request,
+            self.template_name,
+            {
+                "item": item,
+                "form": form,
+                "claims": item.claims.select_related("claimant"),
+                "match_rows": admin_match_rows(item),
+            },
+        )
+
     def get(self, request, pk):
         item = get_object_or_404(
             ItemReport.objects.select_related("reporter", "category", "location"), pk=pk
         )
-        form = AdminItemStatusForm(instance=item)
-        return render(request, self.template_name, {"item": item, "form": form, "claims": item.claims.select_related("claimant")})
+        return self._render(request, item, AdminItemStatusForm(instance=item))
 
     def post(self, request, pk):
         item = get_object_or_404(ItemReport, pk=pk)
         action = request.POST.get("action")
         if action == "delete":
-            title = item.title
+            title = item.display_title
             reporter = item.reporter
             item.delete()
             notify(reporter, "Report removed", f'An administrator removed the report "{title}".')
@@ -139,7 +154,7 @@ class AdminReportDetailView(AdminRequiredMixin, View):
             notify(
                 item.reporter,
                 "Item marked recovered",
-                f'"{item.title}" was marked as recovered.',
+                f'"{item.display_title}" was marked as recovered.',
                 related_report=item,
             )
             messages.success(request, "Item marked as recovered.")
@@ -147,19 +162,16 @@ class AdminReportDetailView(AdminRequiredMixin, View):
         form = AdminItemStatusForm(request.POST, instance=item)
         if form.is_valid():
             form.save()
+            schedule_match_enrichment(item.pk)
             notify(
                 item.reporter,
                 "Report status updated",
-                f'The status of "{item.title}" is now {item.get_status_display()}.',
+                f'The status of "{item.display_title}" is now {item.get_status_display()}.',
                 related_report=item,
             )
             messages.success(request, "Report updated.")
             return redirect("dashboard:admin_report_detail", pk=item.pk)
-        return render(
-            request,
-            self.template_name,
-            {"item": item, "form": form, "claims": item.claims.select_related("claimant")},
-        )
+        return self._render(request, item, form)
 
 
 class AdminClaimListView(AdminRequiredMixin, ListView):
@@ -364,6 +376,9 @@ class AdminAnalyticsView(AdminRequiredMixin, TemplateView):
                 .values("month")
                 .annotate(total=Count("id"))
                 .order_by("month"),
+                "match_suggestions": MatchSuggestion.objects.select_related("lost_report", "found_report").order_by(
+                    "-ai_probability", "-created_at"
+                )[:8],
             }
         )
         return context
@@ -372,18 +387,18 @@ class AdminAnalyticsView(AdminRequiredMixin, TemplateView):
 class AdminAnalyticsExportView(AdminRequiredMixin, View):
     def get(self, request):
         response = HttpResponse(content_type="text/csv")
-        response["Content-Disposition"] = 'attachment; filename="campus-found-analytics.csv"'
+        response["Content-Disposition"] = 'attachment; filename="multimodal-lost-and-found-analytics.csv"'
         writer = csv.writer(response)
         writer.writerow(["Type", "Title", "Category", "Location", "Status", "Date", "Reporter"])
         for report in ItemReport.objects.select_related("category", "location", "reporter"):
             writer.writerow(
                 [
                     report.get_item_type_display(),
-                    report.title,
-                    report.category.name,
-                    report.location.name,
+                    report.display_title,
+                    report.display_category,
+                    report.display_location,
                     report.get_status_display(),
-                    report.incident_date,
+                    report.display_date,
                     report.reporter.email,
                 ]
             )

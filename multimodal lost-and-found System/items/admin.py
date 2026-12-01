@@ -15,6 +15,6 @@ class LocationAdmin(admin.ModelAdmin):
 
 @admin.register(ItemReport)
 class ItemReportAdmin(admin.ModelAdmin):
-    list_display = ["title", "item_type", "status", "reporter", "created_at"]
+    list_display = ["display_title", "item_type", "status", "reporter", "created_at"]
     list_filter = ["item_type", "status", "category"]
     search_fields = ["title", "description"]

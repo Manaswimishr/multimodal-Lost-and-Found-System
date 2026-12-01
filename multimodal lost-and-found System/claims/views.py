@@ -76,17 +76,20 @@ class ClaimCreateView(ActiveAccountMixin, View):
             claim.found_item = self.item
             claim.status = Claim.Status.PENDING
             claim.save()
+            from items.ai import schedule_claim_verification
+
+            schedule_claim_verification(claim.pk)
             notify(
                 self.item.reporter,
                 "A claim was submitted",
-                f'{request.user.display_name} submitted a claim for "{self.item.title}". An administrator will review it.',
+                f'{request.user.display_name} submitted a claim for "{self.item.display_title}". An administrator will review it.',
                 related_report=self.item,
                 related_claim=claim,
             )
             notify(
                 request.user,
                 "Claim submitted",
-                f'Your claim for "{self.item.title}" is pending administrator review.',
+                f'Your claim for "{self.item.display_title}" is pending administrator review.',
                 related_report=self.item,
                 related_claim=claim,
             )
@@ -115,14 +118,14 @@ def apply_claim_decision(claim, admin_user, decision, admin_note=""):
         notify(
             claim.claimant,
             "Claim approved",
-            f'Your claim for "{item.title}" was approved. Campus staff will help complete recovery.',
+            f'Your claim for "{item.display_title}" was approved. Campus staff will help complete recovery.',
             related_report=item,
             related_claim=claim,
         )
         notify(
             item.reporter,
             "Item claimed",
-            f'A claim for "{item.title}" was approved. The listing is now marked as claimed.',
+            f'A claim for "{item.display_title}" was approved. The listing is now marked as claimed.',
             related_report=item,
             related_claim=claim,
         )
@@ -130,7 +133,7 @@ def apply_claim_decision(claim, admin_user, decision, admin_note=""):
             notify(
                 other.claimant,
                 "Claim update",
-                f'Another claim for "{item.title}" was approved, so your claim was closed.',
+                f'Another claim for "{item.display_title}" was approved, so your claim was closed.',
                 related_report=item,
                 related_claim=other,
             )
@@ -139,7 +142,7 @@ def apply_claim_decision(claim, admin_user, decision, admin_note=""):
         notify(
             claim.claimant,
             "Claim not approved",
-            f'Your claim for "{item.title}" was not approved. You may review the listing or contact campus support.',
+            f'Your claim for "{item.display_title}" was not approved. You may review the listing or contact campus support.',
             related_report=item,
             related_claim=claim,
         )
@@ -147,7 +150,7 @@ def apply_claim_decision(claim, admin_user, decision, admin_note=""):
     notify(
         item.reporter,
         "Report status updated",
-        f'The status of "{item.title}" is now {item.get_status_display()}.',
+        f'The status of "{item.display_title}" is now {item.get_status_display()}.',
         related_report=item,
         related_claim=claim,
     )

@@ -34,7 +34,7 @@
     <tbody>
       {% for report in reports %}
         <tr>
-          <td>{{ report.title }}</td>
+          <td>{{ report.display_title }}</td>
           <td>{{ report.get_item_type_display }}</td>
           <td><span class="badge badge-{{ report.status }}">{{ report.get_status_display }}</span></td>
           <td>{{ report.reporter.full_name }}</td>

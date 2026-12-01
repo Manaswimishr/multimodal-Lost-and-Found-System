@@ -1,0 +1,35 @@
+{% extends "public_base.html" %}
+{% block title %}Find a similar item · Multimodal Lost-and-Found System{% endblock %}
+{% block content %}
+<section class="section">
+  <p class="eyebrow">Visual search</p>
+  <h1>Find a similar found item</h1>
+  <p class="text-muted">Upload a photo or describe what you lost. These are the closest found items, not a confirmed match.</p>
+  <form method="post" enctype="multipart/form-data" class="soft-panel" style="max-width: 720px;" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+  {% if unavailable %}
+    <p class="mt-4 text-muted">Visual search is unavailable right now. You can still browse found items.</p>
+  {% endif %}
+  {% if searched and not unavailable %}
+    {% if results %}
+      <div class="item-grid mt-4">
+        {% for item in results %}
+          {% include "includes/item_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      {% include "includes/empty.html" with title="No similar found items" message="Try a different photo or description, or browse the full directory." %}
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

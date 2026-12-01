@@ -1,15 +1,21 @@
 {% extends "dashboard/student_base.html" %}
-{% block title %}{% if editing %}Edit report{% elif item_type == 'lost' %}Report lost item{% else %}Report found item{% endif %} · Campus Found{% endblock %}
+{% block title %}{% if editing %}Edit report{% elif item_type == 'lost' %}Report lost item{% else %}Report found item{% endif %} · Multimodal Lost-and-Found System{% endblock %}
 {% block heading %}{% if editing %}Edit report{% elif item_type == 'lost' %}Report a lost item{% else %}Report a found item{% endif %}{% endblock %}
 {% block content %}
 <div class="soft-panel" style="max-width: 760px;">
-  <p class="text-muted">Private identifying details stay hidden from public listings.</p>
-  <form method="post" enctype="multipart/form-data" novalidate>
+  <p class="text-muted">A photo, a name, or a description is enough. Everything else is optional. Private identifying details stay hidden from public listings.</p>
+  <form id="report-form" method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
-    {% for field in form %}
+    {{ form.non_field_errors }}
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+    {% for field in form.visible_fields %}
       <div class="mb-3">
         <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
         {{ field }}
+        {% if field.name == "image" %}
+          <p class="form-text" style="color:#8a4b32;font-weight:600;">Do not include sensitive or personal information (ID cards, documents, faces, phone numbers) in the image. Images are processed by Gemini, and Google may use content from the free tier to improve its products.</p>
+          <p id="ai-suggest-note" class="form-text" hidden></p>
+        {% endif %}
         {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
         {{ field.errors }}
       </div>
@@ -17,4 +23,61 @@
     <button class="btn btn-primary" type="submit">{% if editing %}Save changes{% else %}Submit report{% endif %}</button>
   </form>
 </div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+  const input = document.getElementById("id_image");
+  const note = document.getElementById("ai-suggest-note");
+  const form = document.getElementById("report-form");
+  if (!input || !form) return;
+
+  function fillIfEmpty(id, value) {
+    const el = document.getElementById(id);
+    if (!el || value == null || String(value).trim() === "") return;
+    if (el.value && el.value.trim()) return;
+    el.value = value;
+  }
+
+  function fillCategory(name) {
+    const select = document.getElementById("id_category");
+    if (!select || !name || select.value) return;
+    const target = String(name).trim().toLowerCase();
+    for (const option of select.options) {
+      if (option.text.trim().toLowerCase() === target) {
+        select.value = option.value;
+        return;
+      }
+    }
+  }
+
+  input.addEventListener("change", async function () {
+    if (!input.files || !input.files.length) return;
+    note.hidden = false;
+    note.textContent = "Reading the photo…";
+    const body = new FormData();
+    body.append("image", input.files[0]);
+    const token = form.querySelector("[name=csrfmiddlewaretoken]");
+    if (token) body.append("csrfmiddlewaretoken", token.value);
+    try {
+      const response = await fetch("{% url 'items:extract' %}", { method: "POST", body: body });
+      const data = await response.json();
+      if (!data.attributes) {
+        note.textContent = "Could not suggest details. You can still submit the report.";
+        return;
+      }
+      fillIfEmpty("id_title", data.attributes.title);
+      fillCategory(data.attributes.category);
+      fillIfEmpty("id_color", data.attributes.color);
+      fillIfEmpty("id_brand", data.attributes.brand);
+      fillIfEmpty("id_description", data.attributes.short_description);
+      const payload = document.getElementById("id_ai_attributes_payload");
+      if (payload) payload.value = JSON.stringify(data.attributes);
+      note.textContent = "AI-suggested, please review";
+    } catch (err) {
+      note.textContent = "Could not suggest details. You can still submit the report.";
+    }
+  });
+})();
+</script>
 {% endblock %}

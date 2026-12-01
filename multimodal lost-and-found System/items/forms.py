@@ -7,6 +7,8 @@ from .models import Category, ItemReport, Location
 
 
 class ItemReportForm(StyledFormMixin, forms.ModelForm):
+    ai_attributes_payload = forms.CharField(required=False, widget=forms.HiddenInput)
+
     class Meta:
         model = ItemReport
         fields = [
@@ -35,11 +37,22 @@ class ItemReportForm(StyledFormMixin, forms.ModelForm):
         self.item_type = item_type
         self.fields["category"].queryset = Category.objects.filter(is_active=True)
         self.fields["location"].queryset = Location.objects.filter(is_active=True)
-        self.fields["brand"].required = False
-        self.fields["color"].required = False
-        self.fields["approximate_time"].required = False
-        self.fields["image"].required = False
-        self.fields["additional_notes"].required = False
+        for name in (
+            "title",
+            "category",
+            "description",
+            "incident_date",
+            "location",
+            "identifying_details",
+            "brand",
+            "color",
+            "approximate_time",
+            "image",
+            "additional_notes",
+        ):
+            self.fields[name].required = False
+        self.fields["category"].empty_label = "Uncategorized"
+        self.fields["location"].empty_label = "Location not specified"
         if item_type == ItemReport.ItemType.LOST:
             self.fields["incident_date"].label = "Date lost"
             self.fields["approximate_time"].label = "Approximate time lost"
@@ -63,6 +76,31 @@ class ItemReportForm(StyledFormMixin, forms.ModelForm):
         validate_image_upload(image)
         return image
 
+    def _blank(self, name):
+        value = self.cleaned_data.get(name)
+        if isinstance(value, str):
+            value = value.strip()
+        return value or None
+
+    def clean_title(self):
+        return self._blank("title")
+
+    def clean_description(self):
+        return self._blank("description")
+
+    def clean_identifying_details(self):
+        return self._blank("identifying_details")
+
+    def clean(self):
+        cleaned = super().clean()
+        title = (cleaned.get("title") or "").strip() if isinstance(cleaned.get("title"), str) else cleaned.get("title")
+        description = cleaned.get("description")
+        image = cleaned.get("image")
+        has_existing_image = bool(getattr(self.instance, "pk", None) and self.instance.image)
+        if not title and not description and not image and not has_existing_image:
+            raise forms.ValidationError("Provide at least an image, a title, or a description.")
+        return cleaned
+
     def save(self, reporter, commit=True):
         report = super().save(commit=False)
         report.reporter = reporter
@@ -74,9 +112,45 @@ class ItemReportForm(StyledFormMixin, forms.ModelForm):
                 if report.item_type == ItemReport.ItemType.LOST
                 else ItemReport.Status.AVAILABLE
             )
+        payload = self.cleaned_data.get("ai_attributes_payload")
+        if payload and not report.ai_attributes:
+            from items.ai import sanitize_attributes
+            from items.models import Category
+
+            names = list(Category.objects.filter(is_active=True).values_list("name", flat=True))
+            parsed = sanitize_attributes(payload, category_names=names)
+            if parsed:
+                report.ai_attributes = parsed
         if commit:
             report.save()
         return report
+
+
+class SimilarSearchForm(forms.Form):
+    description = forms.CharField(
+        required=False,
+        label="Description",
+        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Describe the lost item"}),
+    )
+    image = forms.ImageField(required=False, label="Photo")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["description"].widget.attrs["class"] = "form-control"
+        self.fields["image"].widget.attrs["class"] = "form-control"
+
+    def clean_image(self):
+        image = self.cleaned_data.get("image")
+        validate_image_upload(image)
+        return image
+
+    def clean(self):
+        cleaned = super().clean()
+        description = (cleaned.get("description") or "").strip()
+        cleaned["description"] = description
+        if not description and not cleaned.get("image"):
+            raise forms.ValidationError("Upload a photo or enter a description.")
+        return cleaned
 
 
 class ItemFilterForm(forms.Form):
@@ -126,4 +200,8 @@ class AdminItemStatusForm(StyledFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        for name in ("title", "category", "description", "incident_date", "location", "color", "brand"):
+            self.fields[name].required = False
+        self.fields["category"].empty_label = "Uncategorized"
+        self.fields["location"].empty_label = "Location not specified"
         self._style_fields()

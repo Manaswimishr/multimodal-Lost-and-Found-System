@@ -1,17 +1,23 @@
+import logging
+
 from django.contrib import messages
-from django.core.paginator import Paginator
+from django.core.exceptions import ValidationError
 from django.db.models import Q
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 from django.views.generic import DetailView, ListView, TemplateView
 
 from core.mixins import ActiveAccountMixin
+from core.validators import validate_image_upload
 from notifications.services import notify
 
-from .forms import ItemFilterForm, ItemReportForm
-from .matching import find_matches_for
+from .ai import extract_attributes, title_from_attributes
+from .forms import ItemFilterForm, ItemReportForm, SimilarSearchForm
+from .matching import find_matches_for, schedule_match_enrichment, search_similar_found
 from .models import ItemReport
+
+logger = logging.getLogger(__name__)
 
 
 def notify_possible_matches(report):
@@ -21,13 +27,19 @@ def notify_possible_matches(report):
         notify(
             other.reporter,
             "Possible match found",
-            f'"{report.title}" looks similar to your report "{other.title}". This is a possible match, not a guarantee.',
+            (
+                f'"{report.display_title}" looks similar to your report "{other.display_title}". '
+                "This is a possible match, not a guarantee."
+            ),
             related_report=report,
         )
         notify(
             report.reporter,
             "Possible match found",
-            f'We found a possible match for "{report.title}": "{other.title}". Review the details before claiming.',
+            (
+                f'We found a possible match for "{report.display_title}": "{other.display_title}". '
+                "Review the details before claiming."
+            ),
             related_report=other,
         )
 
@@ -127,6 +139,7 @@ class ReportCreateView(ActiveAccountMixin, View):
         if form.is_valid():
             report = form.save(reporter=request.user)
             notify_possible_matches(report)
+            schedule_match_enrichment(report.pk)
             messages.success(request, "Your report has been submitted.")
             return redirect(report.get_absolute_url())
         return render(request, self.template_name, {"form": form, "item_type": item_type})
@@ -159,7 +172,8 @@ class ReportEditView(ActiveAccountMixin, View):
             return redirect("items:my_reports")
         form = ItemReportForm(request.POST, request.FILES, instance=report, item_type=report.item_type)
         if form.is_valid():
-            form.save(reporter=request.user)
+            report = form.save(reporter=request.user)
+            schedule_match_enrichment(report.pk)
             messages.success(request, "Your report has been updated.")
             return redirect(report.get_absolute_url())
         return render(
@@ -180,7 +194,7 @@ class ReportWithdrawView(ActiveAccountMixin, View):
         notify(
             request.user,
             "Report withdrawn",
-            f'Your {report.get_item_type_display().lower()} report "{report.title}" was withdrawn.',
+            f'Your {report.get_item_type_display().lower()} report "{report.display_title}" was withdrawn.',
             related_report=report,
         )
         messages.success(request, "The report has been withdrawn.")
@@ -199,3 +213,70 @@ class MyReportsView(ActiveAccountMixin, TemplateView):
         context["found_reports"] = reports.filter(item_type=ItemReport.ItemType.FOUND)
         context["tab"] = self.request.GET.get("tab", "lost")
         return context
+
+
+class ExtractAttributesView(ActiveAccountMixin, View):
+    def post(self, request):
+        image = request.FILES.get("image")
+        if not image:
+            return JsonResponse({"attributes": None})
+        try:
+            validate_image_upload(image)
+        except ValidationError as exc:
+            message = exc.messages[0] if getattr(exc, "messages", None) else "That image could not be used."
+            return JsonResponse({"attributes": None, "error": message})
+        try:
+            attributes = extract_attributes(image)
+        except Exception:
+            logger.exception("Image extraction failed.")
+            attributes = None
+        if attributes and not attributes.get("title"):
+            attributes = dict(attributes)
+            attributes["title"] = title_from_attributes(attributes)
+        return JsonResponse({"attributes": attributes})
+
+
+class SimilarSearchView(View):
+    template_name = "items/search.html"
+
+    def get(self, request):
+        return render(request, self.template_name, {"form": SimilarSearchForm(), "results": None})
+
+    def post(self, request):
+        form = SimilarSearchForm(request.POST, request.FILES)
+        results = []
+        unavailable = False
+        if form.is_valid():
+            vector = self._query_vector(form.cleaned_data)
+            if vector is None:
+                unavailable = True
+            else:
+                results = search_similar_found(vector, limit=5)
+        return render(
+            request,
+            self.template_name,
+            {"form": form, "results": results, "unavailable": unavailable, "searched": form.is_valid()},
+        )
+
+    def _query_vector(self, data):
+        from .embeddings import embed_image_file, embed_text
+
+        vectors = []
+        try:
+            if data.get("image"):
+                image_vector = embed_image_file(data["image"])
+                if image_vector:
+                    vectors.append(image_vector)
+            if data.get("description"):
+                text_vector = embed_text(data["description"])
+                if text_vector:
+                    vectors.append(text_vector)
+        except Exception:
+            logger.exception("Similar-item search failed.")
+            return None
+        if not vectors:
+            return None
+        if len(vectors) == 1:
+            return vectors[0]
+        length = min(len(vector) for vector in vectors)
+        return [sum(vector[index] for vector in vectors) / len(vectors) for index in range(length)]

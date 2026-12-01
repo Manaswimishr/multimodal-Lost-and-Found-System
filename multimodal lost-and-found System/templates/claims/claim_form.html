@@ -1,11 +1,13 @@
 {% extends "dashboard/student_base.html" %}
-{% block title %}Claim {{ item.title }} · Campus Found{% endblock %}
+{% block title %}Claim {{ item.display_title }} · Multimodal Lost-and-Found System{% endblock %}
 {% block heading %}Claim this item{% endblock %}
 {% block content %}
 <div class="soft-panel" style="max-width: 720px;">
-  <p>You are claiming <strong>{{ item.title }}</strong> found at {{ item.location.name }}. Describe a detail that is not visible on the public listing.</p>
+  <p>You are claiming <strong>{{ item.display_title }}</strong> found at {{ item.display_location }}. Describe a detail that is not visible on the public listing.</p>
+  <p class="form-text" style="color:#8a4b32;font-weight:600;">Do not include sensitive or personal information (ID cards, documents, faces, phone numbers) in the image. Images are processed by Gemini, and Google may use content from the free tier to improve its products.</p>
   <form method="post">
     {% csrf_token %}
+    {{ form.non_field_errors }}
     {% for field in form %}
       <div class="mb-3">
         <label class="form-label">{{ field.label }}</label>

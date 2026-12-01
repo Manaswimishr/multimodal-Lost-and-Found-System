@@ -25,6 +25,8 @@ class Claim(models.Model):
     )
     additional_info = models.TextField(blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    verification_probability = models.PositiveSmallIntegerField(null=True, blank=True)
+    verification_reasons = models.JSONField(null=True, blank=True)
     admin_note = models.TextField(blank=True)
     reviewed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -47,4 +49,4 @@ class Claim(models.Model):
         ]
 
     def __str__(self):
-        return f"Claim by {self.claimant} on {self.found_item.title}"
+        return f"Claim by {self.claimant} on {self.found_item.display_title}"

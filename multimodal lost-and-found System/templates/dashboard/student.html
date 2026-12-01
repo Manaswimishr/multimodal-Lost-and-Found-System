@@ -1,5 +1,5 @@
 {% extends "dashboard/student_base.html" %}
-{% block title %}Dashboard · Campus Found{% endblock %}
+{% block title %}Dashboard · Multimodal Lost-and-Found System{% endblock %}
 {% block heading %}Hello, {{ user.display_name }}{% endblock %}
 {% block eyebrow %}Your campus desk{% endblock %}
 {% block content %}
@@ -22,7 +22,7 @@
       {% for report in recent_reports %}
         <div class="meta-row">
           <div>
-            <strong>{{ report.title }}</strong>
+            <strong>{{ report.display_title }}</strong>
             <div class="small text-muted">{{ report.get_item_type_display }} · {{ report.created_at|date:"M j" }}</div>
           </div>
           <span class="badge badge-{{ report.status }}">{{ report.get_status_display }}</span>
@@ -31,7 +31,7 @@
       {% for claim in recent_claims %}
         <div class="meta-row">
           <div>
-            <strong>Claim: {{ claim.found_item.title }}</strong>
+            <strong>Claim: {{ claim.found_item.display_title }}</strong>
             <div class="small text-muted">{{ claim.created_at|date:"M j" }}</div>
           </div>
           <span class="badge badge-{{ claim.status }}">{{ claim.get_status_display }}</span>
@@ -48,8 +48,8 @@
       {% for match in matches %}
         <article class="match-card mb-2">
           <span class="badge badge-available">Possible match</span>
-          <div class="fw-semibold mt-1">{{ match.report.title }}</div>
-          <div class="small text-muted">For your lost item “{{ match.lost.title }}” · score {{ match.score }}</div>
+          <div class="fw-semibold mt-1">{{ match.report.display_title }}</div>
+          <div class="small text-muted">For your lost item “{{ match.lost.display_title }}”.</div>
           <a class="small" href="{{ match.report.get_absolute_url }}">Review listing</a>
         </article>
       {% endfor %}

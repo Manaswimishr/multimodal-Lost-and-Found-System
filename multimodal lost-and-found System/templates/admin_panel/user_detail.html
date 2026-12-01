@@ -21,13 +21,13 @@
   <section class="soft-panel">
     <h2 class="h5">Reports</h2>
     {% for report in reports %}
-      <div class="meta-row"><span>{{ report.title }}</span><span class="badge badge-{{ report.status }}">{{ report.get_status_display }}</span></div>
+      <div class="meta-row"><span>{{ report.display_title }}</span><span class="badge badge-{{ report.status }}">{{ report.get_status_display }}</span></div>
     {% empty %}<p class="text-muted">No reports.</p>{% endfor %}
   </section>
   <section class="soft-panel">
     <h2 class="h5">Claims</h2>
     {% for claim in claims %}
-      <div class="meta-row"><span>{{ claim.found_item.title }}</span><span class="badge badge-{{ claim.status }}">{{ claim.get_status_display }}</span></div>
+      <div class="meta-row"><span>{{ claim.found_item.display_title }}</span><span class="badge badge-{{ claim.status }}">{{ claim.get_status_display }}</span></div>
     {% empty %}<p class="text-muted">No claims.</p>{% endfor %}
   </section>
 </div>

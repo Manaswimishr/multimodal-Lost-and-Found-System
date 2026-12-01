@@ -1,14 +1,29 @@
 {% extends "admin_panel/base.html" %}
-{% block heading %}{{ item.title }}{% endblock %}
+{% block heading %}{{ item.display_title }}{% endblock %}
 {% block content %}
 <div class="detail-layout">
   <div class="soft-panel p-4">
-    <p>{{ item.description }}</p>
+    <p>{{ item.display_description }}</p>
     <div class="meta-list">
       <div class="meta-row"><span>Reporter</span><strong>{{ item.reporter.full_name }} · {{ item.reporter.email }}</strong></div>
-      <div class="meta-row"><span>Private details</span><strong>{{ item.identifying_details }}</strong></div>
-      <div class="meta-row"><span>Location</span><strong>{{ item.location.name }}</strong></div>
+      <div class="meta-row"><span>Category</span><strong>{{ item.display_category }}</strong></div>
+      <div class="meta-row"><span>Date</span><strong>{{ item.display_date }}</strong></div>
+      <div class="meta-row"><span>Private details</span><strong>{{ item.identifying_details|default:"Not provided" }}</strong></div>
+      <div class="meta-row"><span>Location</span><strong>{{ item.display_location }}</strong></div>
     </div>
+    <h2 class="h5 mt-4">Possible matches</h2>
+    <p class="small text-muted">AI estimate, advisory only. You decide what happens to the report.</p>
+    {% for row in match_rows %}
+      <div class="meta-row">
+        <div>
+          <strong>{{ row.report.display_title }}</strong>
+          {% if row.reasons %}<div class="small text-muted">{{ row.reasons|join:", " }}</div>{% endif %}
+        </div>
+        <strong>{{ row.probability }}%</strong>
+      </div>
+    {% empty %}
+      <p class="text-muted">No similar reports yet.</p>
+    {% endfor %}
     <h2 class="h5 mt-4">Claims</h2>
     {% for claim in claims %}
       <div class="meta-row">

@@ -3,13 +3,27 @@
 {% block content %}
 <div class="soft-panel" style="max-width: 760px;">
   <span class="badge badge-{{ claim.status }}">{{ claim.get_status_display }}</span>
-  <h2 class="h4 mt-3">{{ claim.found_item.title }}</h2>
+  <h2 class="h4 mt-3">{{ claim.found_item.display_title }}</h2>
   <p><strong>Claimant:</strong> {{ claim.claimant.full_name }} · {{ claim.claimant.email }} · {{ claim.claimant.student_id }}</p>
   <p><strong>Why:</strong> {{ claim.reason }}</p>
   <p><strong>Private evidence:</strong> {{ claim.private_evidence }}</p>
   <p><strong>Additional:</strong> {{ claim.additional_info|default:"None" }}</p>
   <p><strong>Finder:</strong> {{ claim.found_item.reporter.full_name }}</p>
-  <p><strong>Hidden item detail:</strong> {{ claim.found_item.identifying_details }}</p>
+  <p><strong>Hidden item detail:</strong> {{ claim.found_item.identifying_details|default:"Not provided" }}</p>
+  <h3 class="h6 mt-4">AI estimate, advisory only</h3>
+  <p class="small text-muted">This does not approve or reject the claim.</p>
+  {% if claim.verification_probability != None %}
+    <p><strong>{{ claim.verification_probability }}%</strong></p>
+    {% if claim.verification_reasons %}
+      <ul>
+        {% for reason in claim.verification_reasons %}
+          <li>{{ reason }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% else %}
+    <p class="text-muted">No estimate is available. Review the claim yourself.</p>
+  {% endif %}
   {% if claim.status == 'pending' %}
     <form method="post" class="mt-4">
       {% csrf_token %}
